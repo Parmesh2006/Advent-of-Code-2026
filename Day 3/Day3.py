@@ -1,5 +1,5 @@
 """
-STATUS:
+STATUS: COMPLETED
 
 --- Day 3: Foggy Forest ---
 The train comes to a stop in a large, misty forest. The Elves are here for petrichor, and they need the highest quality petrichor possible. 
@@ -84,6 +84,7 @@ This map contains 30 squares:
 
 Analyze your map of all the trees in the area. How many squares does the map contain?
 """
+from itertools import combinations
 
 with open("input.txt") as file:
     foggyForest = [[j for j in line.replace("\n", "")] for line in file]
@@ -115,7 +116,7 @@ for i in range(1, N):
                 numSquares += 1
 
 """
-PART 2: Diagonal Squares + Regular Squares
+PART 2: Diagonal Squares + Regular Squares - FULL APPROACH
 
 Count squares in any rotation, only branch downwards
 
@@ -127,7 +128,6 @@ ALGORITHM:
     5. Calculate the two remaining corner coordinates.
     6. Check whether both coordinates contain trees and are within grid bounds.
 """
-numDiagSquares = 0
 coordinatesOfAllTrees = []
 
 for i in range(0, N):
@@ -135,8 +135,35 @@ for i in range(0, N):
         if foggyForest[i][j] == "#":
             coordinatesOfAllTrees.append((i, j))
 
-print(coordinatesOfAllTrees)
+treeSet = set(coordinatesOfAllTrees)
+
+# store the unique squares to the set
+squaresAll = set()
+
+for A, C in combinations(treeSet, 2):
+    # calculate midpoint
+    midpoint = ((A[0] + C[0]) / 2, (A[1] + C[1]) / 2)
+
+    # calculate diagonal vector and rotate 90 degrees and half it
+    diagVec = (C[0] - A[0], C[1] - A[1])
+    rotHalf = (-diagVec[1] / 2, diagVec[0] / 2)
+
+    # calculate remaining corners
+    B = (midpoint[0] + rotHalf[0], midpoint[1] + rotHalf[1])
+    D = (midpoint[0] - rotHalf[0], midpoint[1] - rotHalf[1])
+
+    # check bounds
+    if not (B[0] < N and B[1] < N and D[0] < N and D[1] < N):
+        continue
+
+    # check whether both positions contain trees
+    if B in treeSet and D in treeSet:
+        # add unique square to the set
+        square = tuple(sorted([A, B, C, D]))
+
+        squaresAll.add(square)
+
 
 # OUTPUT
 print(f"PART 1: {numSquares}")
-print(f"PART 2: {numSquares + numDiagSquares}")
+print(f"PART 2: {len(squaresAll)}")
