@@ -1,5 +1,5 @@
 """
-STATUS: 
+STATUS: COMPLETED
 
 --- Day 2: Fulminating Farmland ---
 You ride the train to its first stop: a large farm surrounded by fields. The Elves explain that you're not actually here for anything the farm grows; 
