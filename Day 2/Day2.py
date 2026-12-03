@@ -53,30 +53,77 @@ with open("input.txt") as file:
 
 # PART 1: Always traverse to the right, and go to NEXT waypoint
 traverseWorld = "roygbv"
-part1_steps = 0
-currentIndex = 0
 
-"""
-if traverseWorld[currentIndex] == program[i]:
-    part1_steps+6 automatically to steps (next waypoint)
-    current stays the same
-else:
-    forward steps = (index of new - current index) % 6
-    current index = (current index + forward steps) % 6
+def traverse(instruction):
+    part1_steps = 0
+    currentIndex = 0
 
-    part1_steps + forward stepss
-"""
-for i in program:
-    if traverseWorld[currentIndex] == i:
-        part1_steps += 6
+    """
+    if traverseWorld[currentIndex] == program[i]:
+        part1_steps+6 automatically to steps (next waypoint)
+        current stays the same
     else:
-        # calculate distance
-        distance = (traverseWorld.index(i) - currentIndex) % 6
+        forward steps = (index of new - current index) % 6
+        current index = (current index + forward steps) % 6
 
-        # add the distance to the steps
-        part1_steps += distance
+        part1_steps + forward stepss
+    """
+    for i in instruction:
+        if traverseWorld[currentIndex] == i:
+            part1_steps += 6
+        else:
+            # calculate distance
+            distance = (traverseWorld.index(i) - currentIndex) % 6
 
-        # move to next index using the distance
-        currentIndex = (currentIndex + distance) % 6
+            # add the distance to the steps
+            part1_steps += distance
 
-print(f"PART 1: {part1_steps}")
+            # move to next index using the distance
+            currentIndex = (currentIndex + distance) % 6
+
+    return part1_steps
+
+"""
+PART 2: Arrange the moves in a way the robot always moves the furthest
+    - Instructions must be arranged in a way that the furthest moves are done first
+
+For "roygbvroygbvroygbv...", if the initial program was "rybryb":
+    - 'r' - distance 6, 'y' - distance 2, 'b' - distance 4 => choose 'r'
+    - choose 'r' again
+    - between 'y' and 'b', 'b' has higher distance => choose 'b'
+    - choose 'b' again
+    - choose 'y' twice
+
+REARRANGED: rrbbyy
+"""
+def rearrange(instruction):
+    rearrangedInstructions = []
+    currentIndex = 0
+
+    while instruction != []:
+        maxDist = -1
+        maxDistIndex = -1
+
+        for i in range(0, len(instruction)):
+            # calculate distance
+            distance = (traverseWorld.index(instruction[i]) - currentIndex) % 6
+
+            # if distance is 0, must travel 6
+            distance = 6 if distance == 0 else distance
+
+            # check if distance greater than maxDist
+            if distance > maxDist:
+                maxDist = distance
+                maxDistIndex = i
+
+        # move to selected color
+        currentIndex = traverseWorld.index(instruction[maxDistIndex])
+
+        rearrangedInstructions.append(instruction[maxDistIndex])
+        instruction.pop(maxDistIndex)
+
+    return rearrangedInstructions
+
+# OUTPUT
+print(f"PART 1: {traverse(program.copy())}")
+print(f"PART 2: {traverse(rearrange(program.copy()))}")
