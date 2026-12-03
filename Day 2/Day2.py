@@ -2,16 +2,22 @@
 STATUS: 
 
 --- Day 2: Fulminating Farmland ---
-You ride the train to its first stop: a large farm surrounded by fields. The Elves explain that you're not actually here for anything the farm grows; apparently, this farm also collects thunder from passing storms. This explains the surprisingly rumbly crates being loaded onto the train.
+You ride the train to its first stop: a large farm surrounded by fields. The Elves explain that you're not actually here for anything the farm grows; 
+apparently, this farm also collects thunder from passing storms. This explains the surprisingly rumbly crates being loaded onto the train.
 
-In an attempt to distance yourself from the noise, you take a walk and explore some of the farm. After a few minutes, you come across some Elves tinkering with an interesting-looking robot.
+In an attempt to distance yourself from the noise, you take a walk and explore some of the farm. After a few minutes, you come across some Elves tinkering 
+with an interesting-looking robot.
 
-From a brief conversation, you learn that the robot's job is to follow a long series of colorful waypoints, automatically watering, fertilizing, and weeding as it travels. The Elves are trying to figure out how far the robot's current program will take it.
+From a brief conversation, you learn that the robot's job is to follow a long series of colorful waypoints, automatically watering, fertilizing, and weeding 
+as it travels. The Elves are trying to figure out how far the robot's current program will take it.
 
-The waypoints appear in a repeating pattern of six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v). The robot starts at a red waypoint. So, the first few waypoints look like this:
+The waypoints appear in a repeating pattern of six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v). The robot starts at a red waypoint. 
+So, the first few waypoints look like this:
 
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
-The robot has a program (your puzzle input) which tells it which color of waypoint to go to next. The robot always goes to the very next waypoint of the indicated color. So, if the robot were at a red waypoint, an instruction of o would cause it to travel a distance of 1 (to the waypoint directly in front of it), while an instruction of r would cause it to travel a distance of 6 before it found the next red waypoint.
+The robot has a program (your puzzle input) which tells it which color of waypoint to go to next. The robot always goes to the very next waypoint of the 
+indicated color. So, if the robot were at a red waypoint, an instruction of o would cause it to travel a distance of 1 (to the waypoint directly in front of it), 
+while an instruction of r would cause it to travel a distance of 6 before it found the next red waypoint.
 
 For example, using ^ to mark the robot's current position, suppose the robot had a program of obbvb:
 
@@ -50,9 +56,27 @@ traverseWorld = "roygbv"
 part1_steps = 0
 currentIndex = 0
 
-# forward steps = (index of current - index of new) % 6
-# if current == next, +6 automatically to steps (next waypoint)
-for i in program:
-    pass
+"""
+if traverseWorld[currentIndex] == program[i]:
+    part1_steps+6 automatically to steps (next waypoint)
+    current stays the same
+else:
+    forward steps = (index of new - current index) % 6
+    current index = (current index + forward steps) % 6
 
-print(program)
+    part1_steps + forward stepss
+"""
+for i in program:
+    if traverseWorld[currentIndex] == i:
+        part1_steps += 6
+    else:
+        # calculate distance
+        distance = (traverseWorld.index(i) - currentIndex) % 6
+
+        # add the distance to the steps
+        part1_steps += distance
+
+        # move to next index using the distance
+        currentIndex = (currentIndex + distance) % 6
+
+print(f"PART 1: {part1_steps}")
