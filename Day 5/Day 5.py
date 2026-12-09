@@ -1,5 +1,5 @@
 """
-STATUS: 
+STATUS: COMPLETED
 
 --- Day 5: Rhythmic Factory ---
 You leave the mountains of shipping containers and turn the corner to arrive at some kind of large manufacturing facility. Although the facility produces a vast assortment of useful components, what you're here for today is multiple large tanks of magic smoke.
@@ -51,6 +51,7 @@ The sum of all of these numbers (counting each distinct number only once) is 426
 """
 
 from itertools import product, chain
+from collections import deque
 
 # open and read file, and add all to list
 with open("input.txt") as file:
@@ -76,14 +77,107 @@ REQUIREMENTS:
 def executeOperation(operation: tuple):
     currentNum = 0
 
-    
+    for i in operation:
+        if i == "bksp":
+            if len(str(currentNum)) > 1:
+                currentNum = int(str(currentNum)[:-1])
+            else:
+                currentNum = 0
+        elif i == "oct":
+            currentNum = int(str(oct(currentNum)).replace("0o", ""))
+        elif "->" in i:
+            replacers = i.split("->")
+            tempNum = [i for i in str(currentNum)]
+
+            for j in range(0, len(tempNum)):
+                if tempNum[j] == replacers[0]:
+                    tempNum[j] = replacers[1]
+
+            currentNum = int("".join(tempNum))
+        elif i[0] == "/":
+            # Floor division
+            currentNum //= int(i[1:])
+        elif i[0] == "*":
+            currentNum *= int(i[1:])
+        else:
+            # append the number
+            currentNum = int(str(currentNum) + i)
+
+    return currentNum
 
 # Generate all permutations with repetition for lengths 1, 2, and 3
-all_perms = list(
+all_perms = [()] + list(
     chain.from_iterable(product(diffOpersForPerm, repeat=r) for r in range(1, 4))
 )
 
 setOfDistinctAns = set()
 
 for perm in all_perms:
-    pass
+    setOfDistinctAns.add(executeOperation(perm))
+
+"""
+PART B:
+
+Sometimes, when their code is compiling, the Elves have time for more than three button presses. 
+They'd like to know every number they can make using the buttons on the fancy microwave.
+
+Of course, even fancy microwaves have limits, regardless of what the fancy salespeople want you to believe. 
+In this case, the fancy microwave's screen can only display at most four digits. As a safety feature, if a button would 
+cause the value displayed by the screen to exceed four digits, that button instead does nothing.
+
+So, if the displayed value were 4096, pushing [*2] would change the value to 8192. However, pushing [*2] while the screen shows 8192 
+would have no effect, leaving the displayed value as 8192.
+
+Consider the above example again. Starting from 0, you could obtain many different numbers with any number of button presses. 
+The sum of every distinct number you could obtain is 35332647.
+"""
+# USE BFS, and keep set of seen to not repeat over same nodes
+def applySingleOperation(start, oper):
+    end = start
+
+    if oper == "bksp":
+        if len(str(end)) > 1:
+            end = int(str(end)[:-1])
+        else:
+            end = 0
+    elif oper == "oct":
+        end = int(str(oct(end)).replace("0o", ""))
+    elif "->" in oper:
+        replacers = oper.split("->")
+        tempNum = [i for i in str(end)]
+    
+        for i in range(0, len(tempNum)):
+            if tempNum[i] == replacers[0]:
+                tempNum[i] = replacers[1]
+    
+        end = int("".join(tempNum))
+    elif oper[0] == "/":
+        # Floor division
+        end //= int(oper[1:])
+    elif oper[0] == "*":
+        end *= int(oper[1:])
+    else:
+        # append the number
+        end = int(str(end) + oper)
+
+    # only return end if its less than 10000
+    return end if end <= 9999 else start
+    
+# use deque and visited set to keep track of nodes
+queue = deque([0]) # keeps track of what to explore next
+visited = {0} # every distinct number discovered
+
+while queue:
+    currentNum = queue.popleft()
+
+    # for every operation apply and add to currentNum and queue, if they aren't there
+    for oper in diffOpersForPerm:
+        out = applySingleOperation(currentNum, oper)
+
+        if out not in visited:
+            queue.append(out)
+            visited.add(out)
+
+# OUTPUT
+print(f"PART 1: {sum(setOfDistinctAns)}")
+print(f"PART 2: {sum(visited)}")
